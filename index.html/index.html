@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>🐍 لعبة الثعبان | تم التصميم بواسطه المبرمج: يوسف إبراهيم</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body,
+        html {
+            height: 100%;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f4f4;
+            overflow: hidden;
+        }
+        
+        h1,
+        p,
+        button,
+        .developer-name {
+            user-select: none;
+        }
+        
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            background: linear-gradient(to right top, #ffecd2 0%, #fcb69f 100%);
+        }
+        
+        .developer-name {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 16px;
+            color: #333;
+            opacity: 0.7;
+            font-weight: bold;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: none;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+        }
+        
+        #score {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            font-size: 18px;
+            border-radius: 5px;
+            z-index: 10;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        /* تحكم الهاتف - في المنتصف أسفل الشاشة لكن بعيد عن الحافة */
+        
+        #mobile-controls {
+            position: absolute;
+            bottom: 80px;
+            /* عدلناها شويه لتكون أعلى */
+            left: 50%;
+            transform: translateX(-50%);
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px;
+            gap: 10px;
+            z-index: 20;
+            text-align: center;
+        }
+        
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 2px solid #3498db;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn:hover {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        #end-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            text-align: center;
+        }
+        
+        #end-screen h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        #end-screen p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        #end-screen button {
+            padding: 12px 24px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+        }
+        
+        #end-screen button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- شاشة البداية -->
+    <div id="start-screen">
+        <h1>🎮 لعبة الثعبان</h1>
+        <p>حرك الثعبان وجمع النقاط!</p>
+
+        <footer id="footer">
+            <p>&copy; 2025 All rights reserved | made by <b><a href=" https://www.facebook.com/yousef.ibrahim.652003/" target="_blank">Youssef Ibrahim</a></b></p>
+        </footer>
+        <button onclick="startGame()">ابدأ اللعب</button>
+        <div class="developer-name">تم التصميم بواسطه المبرمج: يوسف إبراهيم</div>
+    </div>
+
+    <!-- منطقة اللعب -->
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="score">⭐ النقاط: 0</div>
+
+        <!-- تحكم الهاتف - في منتصف أسفل الشاشة وبعيد عن الحافة -->
+        <div id="mobile-controls">
+            <div></div>
+            <div class="control-btn up" ontouchstart="changeDirection('up')" ontouchend="stopDirection()">⬆️</div>
+            <div></div>
+            <div class="control-btn left" ontouchstart="changeDirection('left')" ontouchend="stopDirection()">⬅️</div>
+            <div class="control-btn down" ontouchstart="changeDirection('down')" ontouchend="stopDirection()">⬇️</div>
+            <div class="control-btn right" ontouchstart="changeDirection('right')" ontouchend="stopDirection()">➡️</div>
+        </div>
+    </div>
+
+    <!-- نهاية اللعبة -->
+    <div id="end-screen">
+        <h2 id="result-text">انتهت اللعبة!</h2>
+        <p id="final-score">جمعت: 0 نجمة ⭐</p>
+        <button onclick="restartGame()">🔁 لعب مرة أخرى</button>
+        <div class="developer-name" style="color:white;opacity:0.8;margin-top:20px;">تصميم: يوسف إبراهيم</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        let score = 0;
+        let direction = "right";
+        let nextDirection = "right";
+        let snake = [{
+            x: 100,
+            y: 100
+        }];
+        let food = {};
+        let gameInterval;
+
+        const gridSize = 20;
+
+        // ألوان متنوعة لكل شيء
+        const colors = {
+            snakeColors: ["#2ecc71", "#e67e22", "#3498db", "#9b59b6", "#f1c40f"],
+            foodColors: ["#e74c3c", "#e67e22", "#f39c12", "#2980b9", "#27ae60"]
+        };
+
+        function generateFood() {
+            food = {
+                x: Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize,
+                y: Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize
+            };
+        }
+
+        generateFood();
+
+        function startGame() {
+            document.getElementById("start-screen").style.display = "none";
+            document.getElementById("game-container").style.display = "block";
+
+            snake = [{
+                x: 100,
+                y: 100
+            }];
+            direction = "right";
+            nextDirection = "right";
+            score = 0;
+            generateFood();
+
+            clearInterval(gameInterval);
+            gameInterval = setInterval(updateGame, 150); // تحديث كل 150 مللي ثانية
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        function changeDirection(dir) {
+            if (dir === "up" && direction !== "down") nextDirection = dir;
+            if (dir === "down" && direction !== "up") nextDirection = dir;
+            if (dir === "left" && direction !== "right") nextDirection = dir;
+            if (dir === "right" && direction !== "left") nextDirection = dir;
+        }
+
+        function stopDirection() {
+            // يمكنك استخدام هذه الوظيفة لتحسين التفاعل إذا أردت مستقبلًا
+        }
+
+        function updateGame() {
+            const head = {...snake[0]
+            };
+
+            if (nextDirection === "up") head.y -= gridSize;
+            if (nextDirection === "down") head.y += gridSize;
+            if (nextDirection === "left") head.x -= gridSize;
+            if (nextDirection === "right") head.x += gridSize;
+
+            direction = nextDirection;
+
+            // التصادم مع الحواف
+            if (
+                head.x < 0 || head.x >= canvas.width ||
+                head.y < 0 || head.y >= canvas.height
+            ) {
+                showEndScreen(false);
+                return;
+            }
+
+            // التصادم مع الذات
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    showEndScreen(false);
+                    return;
+                }
+            }
+
+            // إضافة الرأس الجديد
+            snake.unshift(head);
+
+            // الأكل
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                generateFood();
+            } else {
+                snake.pop(); // إزالة الذيل
+            }
+
+            drawGame();
+        }
+
+        function drawGame() {
+            // رسم الخلفية
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, "#74ebd5");
+            gradient.addColorStop(1, "#ACB6E5");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // رسم الثعبان
+            ctx.fillStyle = colors.snakeColors[score % colors.snakeColors.length];
+            snake.forEach(part => {
+                ctx.fillRect(part.x, part.y, gridSize, gridSize);
+            });
+
+            // رسم الطعام
+            ctx.fillStyle = colors.foodColors[score % colors.foodColors.length];
+            ctx.beginPath();
+            ctx.arc(food.x + gridSize / 2, food.y + gridSize / 2, gridSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.beginPath();
+            ctx.arc(food.x + gridSize / 2, food.y + gridSize / 2, gridSize / 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // عرض النقاط
+            document.getElementById("score").textContent = "⭐ النقاط: " + score;
+        }
+
+        function showEndScreen(won = true) {
+            clearInterval(gameInterval);
+            document.getElementById("result-text").innerText = won ? "🎉 فزت!" : "💥 خسرت!";
+            document.getElementById("final-score").innerText = "جمعت: " + score + " نجمة ⭐";
+            document.getElementById("end-screen").style.display = "flex";
+        }
+
+        // التحكم من الكيبورد
+        document.addEventListener("keydown", e => {
+            if (e.key === "ArrowUp") changeDirection("up");
+            if (e.key === "ArrowDown") changeDirection("down");
+            if (e.key === "ArrowLeft") changeDirection("left");
+            if (e.key === "ArrowRight") changeDirection("right");
+        });
+    </script>
+</body>
+
+</html>
